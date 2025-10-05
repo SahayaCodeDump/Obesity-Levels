@@ -1,0 +1,105 @@
+import numpy as np
+import pandas as pd
+
+!pip install ucimlrepo
+from ucimlrepo import fetch_ucirepo
+
+# fetch dataset
+obesity_levels = fetch_ucirepo(id=544)
+df = pd.DataFrame(obesity_levels.data.features)
+
+# Preview the first few rows of the dataset to check if it's correct
+df.head()
+
+# Initialize the total weight
+df['Total Weight'] = df['Weight']
+
+# Find mean weight
+mean_weight = np.mean(df['Total Weight'])
+
+# Find median weight
+median_weight = np.median(df['Total Weight'])
+
+# Find standard deviation of weight
+std_weight = np.std(df['Total Weight'])
+
+# Find IQR of Weight
+Q1 = np.percentile(df['Total Weight'], 25)
+Q3 = np.percentile(df['Total Weight'], 75)
+IQR = Q3 - Q1
+
+# Results
+print("Mean Weight:", mean_weight)
+print("Median Weight:", median_weight)
+print("Standard Deviation of Weight:", std_weight)
+print("Interquartile Range of Weight:", IQR)
+
+# Average weight for people who smoke
+average_smokers = df[df['SMOKE'] == 'yes']['Weight'].mean()
+
+# Average weight for people who do not smoke
+average_non_smokers = df[df['SMOKE'] == 'no']['Weight'].mean()
+
+# Average weight for people who do not smoke
+average_family_history = df[df['family_history_with_overweight'] == 'yes']['Weight'].mean()
+
+# Average weight for people who smoke
+average_no_history = df[df['family_history_with_overweight'] == 'no']['Weight'].mean()
+
+# Results
+print(f"Average Weight of People with Family History of Obesity: {average_family_history}")
+print(f"Average Weight of People with NO Family History of Obesity: {average_no_history}")
+
+# Results
+print(f"Average Weight of Smokers: {average_smokers}")
+print(f"Average Weight of Non-Smokers: {average_non_smokers}")
+
+# Pearson Correlation Method
+
+# Initialize the two variables
+correlation_coefficient = df['Weight'].corr(df['CH2O'])
+
+# Calculate and show coefficiency
+print("Correlation Coefficient between Weight and Water consumption:", correlation_coefficient)
+
+# Determine if coefficiency is positive, negative or linear
+if correlation_coefficient < 0:
+  print("There is a negative correlation between Weight and Water consumption")
+elif correlation_coefficient > 0:
+  print("There is a positive correlation between Weight and Water consumption")
+else:
+  print("There is no linear relationship between Weight and Water consumption")
+
+from scipy.stats import ttest_ind
+# Group 1: Doesn't drink alcohol
+no_alcohol = df[df['CALC'] == 'no']['Weight']
+
+# Group 2: Drinks alcohol (all other values except 'no')
+alcohol = df[df['CALC'] != 'no']['Weight']
+
+# Perform an independent t-test
+t_statistic, p_value = ttest_ind(no_alcohol, alcohol)
+
+# Print the results
+print("Independent t-test results:")
+print(f"T-statistic: {t_statistic}")
+print(f"P-value: {p_value}")
+
+# Determine if the result is statistically significant
+if p_value < 0.05:
+    print("The weight difference between those who drink alcohol and those who don't is statistically significant.")
+else:
+    print("The weight difference between those who drink alcohol and those who don't is not statistically significant.")
+
+# Calculate BMI and add it as a new column in the DataFrame
+df['BMI'] = df['Weight'] / (df['Height'] ** 2)
+
+# Display the first few rows to check the BMI values
+df[['Weight', 'Height', 'BMI']].head()
+
+# Calculate the average BMI by gender
+average_bmi_by_gender = df.groupby('Gender')['BMI'].mean()
+
+# Print the results without the last line
+for gender, bmi in average_bmi_by_gender.items():
+    print(f"Average BMI for {gender}: {bmi:.2f}")
